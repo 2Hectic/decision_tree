@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peer support finder universal</title>
+<meta name="claude:search" content="An interactive referral tool that asks up to three short questions and points someone affected by cancer to a fitting kind of peer support in the Netherlands, with a not sure route. It works like a chatbot-style decision tree, styled in sage green, slate and orange, with a language drop-down for Dutch, English, Arabic, Turkish, Polish and Ukrainian, and an overview of the whole tree.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&family=Noto+Sans+Arabic:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f1f1f1,#151d1c);--ink:light-dark(#25302f,#eef3f2);--soft:light-dark(#4f5f5d,#b4c4c1);--hero:light-dark(#95B2AE,#2b3a38);--hink:light-dark(#1f2b2a,#eef3f2);--slate:light-dark(#485E5C,#334644);--card:light-dark(#fff,#1e2827);--tint:light-dark(#e6eeed,#273533);--line:light-dark(#d6e1df,#34433f);--or:#E17B3B;--ork:light-dark(#a9521c,#f0a06d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,"Noto Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0;font-weight:800}
+button,select{font:inherit;cursor:pointer}
+a{color:var(--ork)}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+[dir=rtl] .flip{display:inline-block;transform:scaleX(-1)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--hero);color:var(--hink);padding:22px 16px 100px;position:relative;overflow:hidden}
+.wrap{max-width:780px;margin:0 auto;position:relative}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:30px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
+.brand i{width:30px;height:30px;border-radius:50%;background:var(--slate);display:inline-block;position:relative}
+.brand i::after{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--or)}
+.brand small{display:block;font-weight:400;font-size:14px;opacity:.85}
+.lang{display:flex;align-items:center;gap:8px;font-size:15px}
+.lang select{appearance:none;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23485E5C' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;color:var(--ink);border:2px solid var(--slate);border-radius:999px;padding:9px 38px 9px 16px;min-height:44px;font-size:16px}
+[dir=rtl] .lang select{background-position:left 14px center;padding:9px 16px 9px 38px}
+header h1{font-size:clamp(32px,6vw,50px);max-width:15ch}
+header p{max-width:52ch;margin:14px 0 0;font-size:18px}
+.dots{position:absolute;inset-inline-end:-40px;top:40px;width:260px;opacity:.9;pointer-events:none}
+@media(max-width:640px){.dots{width:170px;top:110px;inset-inline-end:-60px;opacity:.5}}
+</style>
+<header>
+<svg class="dots" viewBox="0 0 260 200" aria-hidden="true"><path d="M60 140 L150 70 L220 130" fill="none" stroke="#485E5C" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/><circle cx="60" cy="140" r="30" fill="#485E5C"/><circle cx="150" cy="70" r="20" fill="#E17B3B"/><circle cx="220" cy="130" r="36" fill="#fff" opacity=".6"/></svg>
+<div class="wrap">
+<div class="top">
+<div class="brand"><i></i><span>CancerConnect<small id="brand">Lotgenotenwijzer</small></span></div>
+<label class="lang"><span id="langl">Taal</span>
+<select id="lang">
+<option value="nl">Nederlands</option>
+<option value="en">English</option>
+<option value="ar">العربية</option>
+<option value="tr">Türkçe</option>
+<option value="pl">Polski</option>
+<option value="uk">Українська</option>
+</select></label>
+</div>
+<h1 id="h1">Vind de steun die bij je past</h1>
+<p id="intro">Niemand hoeft het alleen te doen. Beantwoord maximaal drie korte vragen en we wijzen je de weg naar de steun die het best bij je past.</p>
+</div>
+</header>
+
+<style>
+main{padding:0 16px 40px}
+.card{background:var(--card);border-radius:22px;margin:-68px auto 0;max-width:780px;padding:28px clamp(18px,4vw,40px) 30px;box-shadow:0 14px 40px -22px #485E5C88;position:relative}
+.steps{display:flex;gap:8px;margin-bottom:18px}
+.steps i{height:7px;flex:1;border-radius:4px;background:var(--line)}
+.steps i.on{background:var(--or)}
+.count{color:var(--soft);font-size:15px;margin:0 0 6px}
+.card h2{font-size:clamp(24px,4vw,32px);margin-bottom:22px}
+.opts{display:grid;gap:12px}
+.opt{display:flex;gap:14px;align-items:center;text-align:start;background:var(--tint);color:var(--ink);border:2px solid transparent;border-radius:16px;padding:16px 18px;min-height:66px;transition:border-color .15s,transform .15s}
+.opt:hover{border-color:var(--or);transform:translateY(-1px)}
+.opt b{font-weight:800;display:block}
+.opt small{color:var(--soft);font-size:15px}
+.opt .arr{margin-inline-start:auto;width:36px;height:36px;flex:none;border-radius:50%;background:var(--slate);color:#fff;display:grid;place-items:center;font-size:18px}
+.nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.ghost{background:none;border:2px solid var(--line);color:var(--ink);border-radius:999px;padding:9px 18px;min-height:44px;font-weight:600}
+.trail{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:0;list-style:none}
+.trail li{background:var(--tint);border-radius:999px;padding:4px 12px;font-size:14px;color:var(--soft)}
+.res{background:var(--slate);color:#fff;border-radius:18px;padding:24px}
+.res .tag{display:inline-block;background:#95B2AE;color:#1f2b2a;border-radius:999px;padding:3px 12px;font-size:14px;font-weight:800;margin-bottom:10px}
+.res h3{font-size:28px;margin-bottom:8px}
+.res p{color:#e6efed;margin:0 0 18px}
+.go{display:inline-flex;align-items:center;gap:8px;background:var(--or);color:#fff;text-decoration:none;font-weight:800;font-size:19px;border-radius:999px;padding:11px 22px;min-height:44px}
+.alt{margin:16px 0 0;color:var(--soft);font-size:15px}
+.note{max-width:780px;margin:14px auto 0;color:var(--soft);font-size:13px}
+</style>
+<main>
+<section class="card" id="tool" aria-live="polite"></section>
+<p class="note" id="note"></p>
+</main>
+
+<style>
+.map{background:var(--card);border-top:6px solid var(--hero);padding:36px 16px 60px}
+.map .in{max-width:780px;margin:0 auto}
+.map h2{font-size:26px;margin-bottom:6px}
+.map p{color:var(--soft);margin:0 0 18px}
+.tree ul{list-style:none;margin:0;padding-inline-start:22px;border-inline-start:2px dashed var(--hero)}
+.tree>ul{padding:0;border:0}
+.tree li{margin:10px 0}
+.q{font-weight:800}
+.a{color:var(--soft);font-size:15px;margin-inline-end:6px}
+.end{background:var(--tint);border:2px solid transparent;border-radius:10px;padding:4px 12px;color:var(--ink);font-weight:600;min-height:36px}
+.end:hover{border-color:var(--or)}
+</style>
+<section class="map"><div class="in">
+<h2 id="mh"></h2>
+<p id="mp"></p>
+<div class="tree" id="tree"></div>
+</div></section>
+
+<script>
+{
+const T={
+nl:{brand:"Lotgenotenwijzer",langl:"Taal",h1:"Vind de steun die bij je past",intro:"Niemand hoeft het alleen te doen. Beantwoord maximaal drie korte vragen en we wijzen je de weg naar de steun die het best bij je past.",count:"Vraag {n} van 3",back:"Terug",restart:"Opnieuw beginnen",rec:"Ons advies",visit:"Naar de website",alt:"Past dit niet helemaal? Ga terug en kies een ander antwoord, of begin opnieuw.",dutch:"",note:"Prototype om intern te testen bij CancerConnect. Geen medisch advies.",mh:"De hele beslisboom",mp:"Elk pad heeft maximaal drie vragen. Tik op een eindpunt om het resultaat te zien."},
+en:{brand:"Peer support finder",langl:"Language",h1:"Find the support that fits you",intro:"Nobody has to do this alone. Answer up to three short questions and we'll point you to the support that suits you best.",count:"Question {n} of 3",back:"Back",restart:"Start again",rec:"Our suggestion",visit:"Visit website",alt:"Not quite right? Go back and pick another answer, or start again.",dutch:"Most of these websites are in Dutch.",note:"Prototype for internal testing at CancerConnect. Not medical advice.",mh:"The whole tree",mp:"Every path takes three questions or fewer. Tap an end point to see its result."},
+ar:{brand:"دليل الدعم",langl:"اللغة",h1:"اعثر على الدعم المناسب لك",intro:"لا أحد مضطر لمواجهة هذا وحده. أجب عن ثلاثة أسئلة قصيرة على الأكثر، وسنرشدك إلى الدعم الأنسب لك.",count:"السؤال {n} من 3",back:"رجوع",restart:"ابدأ من جديد",rec:"اقتراحنا",visit:"زيارة الموقع",alt:"ليس مناسبًا تمامًا؟ ارجع واختر إجابة أخرى، أو ابدأ من جديد.",dutch:"معظم هذه المواقع باللغة الهولندية.",note:"نموذج أولي للاختبار الداخلي في CancerConnect. ليس نصيحة طبية.",mh:"شجرة القرار كاملة",mp:"كل مسار يتطلب ثلاثة أسئلة أو أقل. اضغط على نقطة نهاية لترى نتيجتها."},
+tr:{brand:"Destek rehberi",langl:"Dil",h1:"Size uygun desteği bulun",intro:"Kimse bununla tek başına başa çıkmak zorunda değil. En fazla üç kısa soruyu yanıtlayın, size en uygun desteği gösterelim.",count:"Soru {n} / 3",back:"Geri",restart:"Baştan başla",rec:"Önerimiz",visit:"Web sitesine git",alt:"Tam olarak uymuyor mu? Geri dönüp başka bir yanıt seçin veya baştan başlayın.",dutch:"Bu web sitelerinin çoğu Felemenkçedir.",note:"CancerConnect'te dahili test için prototip. Tıbbi tavsiye değildir.",mh:"Tüm karar ağacı",mp:"Her yol en fazla üç soru sürer. Sonucunu görmek için bir bitiş noktasına dokunun."},
+pl:{brand:"Wyszukiwarka wsparcia",langl:"Język",h1:"Znajdź wsparcie dopasowane do Ciebie",intro:"Nikt nie musi przechodzić przez to sam. Odpowiedz na maksymalnie trzy krótkie pytania, a wskażemy Ci wsparcie, które najlepiej do Ciebie pasuje.",count:"Pytanie {n} z 3",back:"Wstecz",restart:"Zacznij od nowa",rec:"Nasza propozycja",visit:"Przejdź do strony",alt:"Nie do końca pasuje? Wróć i wybierz inną odpowiedź albo zacznij od nowa.",dutch:"Większość tych stron jest po niderlandzku.",note:"Prototyp do testów wewnętrznych w CancerConnect. To nie jest porada medyczna.",mh:"Całe drzewo decyzyjne",mp:"Każda ścieżka to najwyżej trzy pytania. Dotknij punktu końcowego, aby zobaczyć wynik."},
+uk:{brand:"Пошук підтримки",langl:"Мова",h1:"Знайдіть підтримку, яка вам підходить",intro:"Ніхто не мусить проходити через це сам. Дайте відповідь щонайбільше на три короткі запитання, і ми підкажемо, яка підтримка підійде вам найкраще.",count:"Запитання {n} з 3",back:"Назад",restart:"Почати знову",rec:"Наша порада",visit:"Перейти на сайт",alt:"Не зовсім те? Поверніться і виберіть іншу відповідь або почніть знову.",dutch:"Більшість цих сайтів нідерландською мовою.",note:"Прототип для внутрішнього тестування в CancerConnect. Не є медичною порадою.",mh:"Усе дерево рішень",mp:"Кожен шлях займає не більше трьох запитань. Торкніться кінцевої точки, щоб побачити результат."}};
+const N={
+q1:{nl:"Waar heb je nu het meest aan?",en:"What would help you most right now?",ar:"ما الذي قد يساعدك أكثر الآن؟",tr:"Şu anda size en çok ne yardımcı olur?",pl:"Co najbardziej by Ci teraz pomogło?",uk:"Що вам зараз допомогло б найбільше?",o:[
+ {to:"po",nl:["Informatie en advies","Over mijn soort kanker of behandeling"],en:["Information and advice","About my type of cancer or treatment"],ar:["معلومات ونصائح","عن نوع السرطان لديّ أو علاجي"],tr:["Bilgi ve tavsiye","Kanser türüm veya tedavim hakkında"],pl:["Informacje i porady","O moim rodzaju raka lub leczeniu"],uk:["Інформація та поради","Про мій тип раку або лікування"]},
+ {to:"q2",nl:["Praten met iemand die het snapt","Iemand die iets vergelijkbaars heeft meegemaakt"],en:["Talking with someone who gets it","Someone who has been through something similar"],ar:["التحدث مع شخص يفهمني","شخص مرّ بتجربة مشابهة"],tr:["Beni anlayan biriyle konuşmak","Benzer bir şey yaşamış biri"],pl:["Rozmowa z kimś, kto rozumie","Z kimś, kto przeszedł przez coś podobnego"],uk:["Розмова з кимось, хто розуміє","З людиною, яка пережила щось подібне"]},
+ {to:"info",nl:["Ik weet het nog niet","Ik wil mijn opties eerst bespreken"],en:["I'm not sure yet","I'd like to talk my options through first"],ar:["لست متأكدًا بعد","أودّ مناقشة خياراتي أولًا"],tr:["Henüz emin değilim","Önce seçeneklerimi konuşmak istiyorum"],pl:["Jeszcze nie wiem","Najpierw chcę omówić moje możliwości"],uk:["Ще не знаю","Спершу хочу обговорити свої варіанти"]}]},
+q2:{nl:"Praat je liever met één persoon of met een groep?",en:"Would you rather talk with one person or a group?",ar:"هل تفضّل التحدث مع شخص واحد أم مع مجموعة؟",tr:"Tek bir kişiyle mi yoksa bir grupla mı konuşmayı tercih edersiniz?",pl:"Wolisz rozmawiać z jedną osobą czy w grupie?",uk:"Вам зручніше говорити з однією людиною чи в групі?",o:[
+ {to:"q3",nl:["Eén persoon","Een gesprek onder vier ogen"],en:["One person","A one-on-one conversation"],ar:["شخص واحد","محادثة فردية"],tr:["Tek bir kişi","Birebir bir görüşme"],pl:["Jedna osoba","Rozmowa w cztery oczy"],uk:["Одна людина","Розмова віч-на-віч"]},
+ {to:"q4",nl:["Een groep","Ervaringen van meerdere mensen"],en:["A group","Hearing from several people"],ar:["مجموعة","الاستماع إلى تجارب عدة أشخاص"],tr:["Bir grup","Birkaç kişinin deneyimlerini dinlemek"],pl:["Grupa","Doświadczenia kilku osób"],uk:["Група","Досвід кількох людей"]}]},
+q3:{nl:"Wil je gekoppeld worden, of zelf zoeken?",en:"Would you like to be matched, or search yourself?",ar:"هل تريد أن نربطك بشخص ما، أم تفضّل البحث بنفسك؟",tr:"Biriyle eşleştirilmek mi, yoksa kendiniz aramak mı istersiniz?",pl:"Chcesz, żeby ktoś Cię z kimś połączył, czy wolisz szukać sam(a)?",uk:"Хочете, щоб вам підібрали людину, чи шукатимете самі?",o:[
+ {to:"cc",nl:["Koppel mij aan iemand","Iemand zoekt de juiste persoon voor mij"],en:["Match me with someone","Someone finds the right person for me"],ar:["اربطوني بشخص ما","يجد لي أحدهم الشخص المناسب"],tr:["Beni biriyle eşleştirin","Biri benim için doğru kişiyi bulsun"],pl:["Połączcie mnie z kimś","Ktoś znajdzie dla mnie właściwą osobę"],uk:["Підберіть мені когось","Хтось знайде для мене відповідну людину"]},
+ {to:"lz",nl:["Ik zoek liever zelf","Ik kies zelf met wie ik contact opneem"],en:["I'd rather search myself","I choose who to contact"],ar:["أفضّل البحث بنفسي","أختار بنفسي من أتواصل معه"],tr:["Kendim aramayı tercih ederim","Kiminle iletişime geçeceğimi ben seçerim"],pl:["Wolę szukać sam(a)","Sam(a) wybieram, z kim się kontaktuję"],uk:["Краще шукатиму сам(а)","Я сам(а) обираю, з ким зв'язатися"]}]},
+q4:{nl:"Ontmoet je liever mensen in het echt of online?",en:"Would you rather meet in person or online?",ar:"هل تفضّل اللقاء وجهًا لوجه أم عبر الإنترنت؟",tr:"Yüz yüze mi yoksa çevrimiçi mi görüşmeyi tercih edersiniz?",pl:"Wolisz spotkania na żywo czy online?",uk:"Вам зручніше зустрічатися наживо чи онлайн?",o:[
+ {to:"ipso",nl:["In het echt","Face to face, dicht bij huis"],en:["In person","Face to face, close to home"],ar:["وجهًا لوجه","لقاء شخصي قريب من المنزل"],tr:["Yüz yüze","Evime yakın bir yerde"],pl:["Na żywo","Twarzą w twarz, blisko domu"],uk:["Наживо","Особисто, неподалік від дому"]},
+ {to:"kn",nl:["Online","Vanuit huis, wanneer het mij uitkomt"],en:["Online","From home, whenever suits me"],ar:["عبر الإنترنت","من المنزل، في الوقت الذي يناسبني"],tr:["Çevrimiçi","Evden, bana uygun olduğunda"],pl:["Online","Z domu, kiedy mi pasuje"],uk:["Онлайн","Із дому, коли мені зручно"]}]},
+po:{r:1,url:"https://nfk.nl",nl:["Patiëntenorganisatie","Voor de meeste soorten kanker is er een patiëntenorganisatie. Ze geven betrouwbare informatie en advies, en organiseren vaak contactdagen waar je anderen ontmoet."],en:["Patient organisation","There is a patient organisation for most types of cancer. They share reliable information and advice, and many run contact days where you can meet others."],ar:["منظمة المرضى","لمعظم أنواع السرطان منظمة مرضى خاصة بها. تقدّم معلومات ونصائح موثوقة، وغالبًا ما تنظّم أيامًا للتعارف مع آخرين."],tr:["Hasta derneği","Çoğu kanser türü için bir hasta derneği vardır. Güvenilir bilgi ve tavsiye sunarlar ve çoğu zaman başkalarıyla tanışabileceğiniz buluşma günleri düzenlerler."],pl:["Organizacja pacjentów","Dla większości rodzajów raka istnieje organizacja pacjentów. Udzielają rzetelnych informacji i porad, a często organizują dni spotkań, na których można poznać innych."],uk:["Організація пацієнтів","Для більшості видів раку є своя організація пацієнтів. Вони надають надійну інформацію та поради і часто проводять дні зустрічей, де можна познайомитися з іншими."]},
+cc:{r:1,url:"https://www.cancerconnect.nl",nl:["CancerConnect","We koppelen je aan een ervaringsdeskundige die hetzelfde heeft meegemaakt, dezelfde soort kanker had of even oud is. Gratis, onafhankelijk en in heel Nederland, voor patiënten en naasten."],en:["CancerConnect","We connect you with an experience expert who has been through the same thing, had the same type of cancer, or is your age. Free, independent and across the Netherlands, for patients and loved ones."],ar:["CancerConnect","نربطك بشخص ذي خبرة مرّ بالتجربة نفسها، أو أصيب بنوع السرطان نفسه، أو في مثل عمرك. مجانًا ومستقلًا وفي جميع أنحاء هولندا، للمرضى وذويهم."],tr:["CancerConnect","Sizi aynı şeyi yaşamış, aynı kanser türüne sahip olmuş veya sizinle aynı yaşta olan deneyimli biriyle eşleştiriyoruz. Ücretsiz, bağımsız ve Hollanda genelinde, hastalar ve yakınları için."],pl:["CancerConnect","Łączymy Cię z osobą z doświadczeniem, która przeszła to samo, miała ten sam rodzaj raka lub jest w Twoim wieku. Bezpłatnie, niezależnie i w całej Holandii, dla pacjentów i ich bliskich."],uk:["CancerConnect","Ми з'єднуємо вас із людиною з досвідом, яка пережила те саме, мала той самий тип раку або вашого віку. Безкоштовно, незалежно і по всіх Нідерландах, для пацієнтів та їхніх близьких."]},
+lz:{r:1,url:"https://www.kanker.nl/lotgenotenzoeker",nl:["Lotgenotenzoeker op kanker.nl","Zoek zelf iemand, op soort kanker, behandeling of levensfase, of iemand die ook een naaste met kanker heeft (verloren)."],en:["Lotgenotenzoeker on kanker.nl","Search for someone yourself, by type of cancer, treatment or life stage, or someone who also has (or lost) a loved one with cancer."],ar:["Lotgenotenzoeker على kanker.nl","ابحث بنفسك عن شخص حسب نوع السرطان أو العلاج أو مرحلة الحياة، أو عن شخص لديه أيضًا قريب مصاب بالسرطان (أو فقده)."],tr:["kanker.nl'deki Lotgenotenzoeker","Kanser türüne, tedaviye veya yaşam dönemine göre ya da kanser hastası bir yakını olan (veya kaybetmiş) birini kendiniz arayın."],pl:["Lotgenotenzoeker na kanker.nl","Sam(a) wyszukaj kogoś według rodzaju raka, leczenia lub etapu życia, albo kogoś, kto również ma (lub stracił) bliską osobę chorą na raka."],uk:["Lotgenotenzoeker на kanker.nl","Самостійно знайдіть людину за типом раку, лікуванням чи етапом життя, або когось, чия близька людина теж хворіє (або померла) на рак."]},
+ipso:{r:1,url:"https://www.ipso.nl",nl:["IPSO centrum","Inloophuizen door heel Nederland voor iedereen die met kanker te maken heeft, ook naasten en nabestaanden. Je kunt zonder afspraak binnenlopen."],en:["IPSO centre","Walk-in centres across the Netherlands for anyone affected by cancer, including loved ones and the bereaved. No appointment needed."],ar:["مركز IPSO","مراكز في جميع أنحاء هولندا لكل من تأثّر بالسرطان، بما في ذلك الأقارب والمفجوعون. يمكنك الحضور دون موعد."],tr:["IPSO merkezi","Hollanda genelinde, yakınlar ve yas tutanlar dahil kanserden etkilenen herkes için randevusuz gidilebilen merkezler."],pl:["Centrum IPSO","Ośrodki w całej Holandii dla wszystkich, których dotknął rak, także bliskich i osób w żałobie. Można przyjść bez umawiania się."],uk:["Центр IPSO","Центри по всіх Нідерландах для всіх, кого торкнувся рак, зокрема близьких і тих, хто втратив рідних. Можна прийти без запису."]},
+kn:{r:1,url:"https://www.kanker.nl",nl:["Gespreksgroepen op kanker.nl","Online groepen met moderatoren, waar je ervaringen deelt of alleen meeleest."],en:["kanker.nl conversation groups","Moderated online groups where you can share experiences or simply read along."],ar:["مجموعات الحوار على kanker.nl","مجموعات عبر الإنترنت يشرف عليها مشرفون، يمكنك فيها مشاركة تجاربك أو الاكتفاء بالقراءة."],tr:["kanker.nl sohbet grupları","Deneyimlerinizi paylaşabileceğiniz veya sadece okuyabileceğiniz, moderatörlü çevrimiçi gruplar."],pl:["Grupy rozmów na kanker.nl","Moderowane grupy online, w których możesz dzielić się doświadczeniami lub tylko czytać."],uk:["Групи спілкування на kanker.nl","Модеровані онлайн-групи, де можна ділитися досвідом або просто читати."]},
+info:{r:1,url:"https://www.kanker.nl",nl:["Infolijn van kanker.nl","Neem contact op met de Infolijn om je vragen te bespreken en te ontdekken welke steun bij je past."],en:["Kanker.nl Infolijn","Get in touch with the kanker.nl information line to talk through your questions and find out which kind of support might suit you."],ar:["خط المعلومات (Infolijn) من kanker.nl","تواصل مع Infolijn لمناقشة أسئلتك ومعرفة نوع الدعم الذي قد يناسبك."],tr:["kanker.nl Bilgi Hattı (Infolijn)","Sorularınızı konuşmak ve size hangi desteğin uygun olabileceğini öğrenmek için Infolijn ile iletişime geçin."],pl:["Infolijn kanker.nl","Skontaktuj się z Infolijn, aby omówić swoje pytania i dowiedzieć się, jakie wsparcie może Ci pasować."],uk:["Infolijn від kanker.nl","Зверніться до Infolijn, щоб обговорити свої запитання й дізнатися, яка підтримка може вам підійти."]}};
+let L="nl",path=["q1"],picks=[];
+const tool=document.getElementById("tool"),sel=document.getElementById("lang");
+const t=k=>T[L][k];
+function render(){
+ const id=path[path.length-1],n=N[id];
+ const trail=picks.map((p,i)=>`<li>${N[path[i]].o[p][L][0]}</li>`).join("");
+ const nav=path.length>1?`<div class="nav"><button class="ghost" id="bk"><span class="flip">←</span> ${t("back")}</button><button class="ghost" id="rs">${t("restart")}</button></div>`:"";
+ if(n.r){
+  tool.innerHTML=`${trail?`<ul class="trail">${trail}</ul>`:""}<div class="res"><span class="tag">${t("rec")}</span><h3>${n[L][0]}</h3><p>${n[L][1]}</p><a class="go" href="${n.url}" target="_blank" rel="noopener">${t("visit")} <span class="flip">→</span></a></div><p class="alt">${t("alt")} ${t("dutch")}</p>${nav}`;
+ }else{
+  const q=path.length;
+  tool.innerHTML=`<div class="steps">${[1,2,3].map(i=>`<i class="${i<=q?"on":""}"></i>`).join("")}</div><p class="count">${t("count").replace("{n}",q)}</p><h2>${n[L]}</h2>${trail?`<ul class="trail">${trail}</ul>`:""}<div class="opts">${n.o.map((o,i)=>`<button class="opt" data-i="${i}"><span><b>${o[L][0]}</b><small>${o[L][1]}</small></span><span class="arr" aria-hidden="true"><span class="flip">→</span></span></button>`).join("")}</div>${nav}`;
+ }
+ tool.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;picks.push(i);path.push(n.o[i].to);render();tool.scrollIntoView({block:"nearest",behavior:"smooth"})});
+ const bk=document.getElementById("bk");if(bk)bk.onclick=()=>{path.pop();picks.pop();render()};
+ const rs=document.getElementById("rs");if(rs)rs.onclick=()=>{path=["q1"];picks=[];render()};
+}
+function tree(id,p,k){
+ const n=N[id];
+ if(n.r)return `<button class="end" data-p="${p.join(",")}" data-k="${k.join(",")}">${n[L][0]}</button>`;
+ return `<span class="q">${n[L]}</span><ul>${n.o.map((o,i)=>`<li><span class="a">${o[L][0]} <span class="flip">→</span></span> ${tree(o.to,[...p,o.to],[...k,i])}</li>`).join("")}</ul>`;
+}
+function drawTree(){
+ const el=document.getElementById("tree");
+ el.innerHTML=`<ul><li>${tree("q1",["q1"],[])}</li></ul>`;
+ el.querySelectorAll(".end").forEach(b=>b.onclick=()=>{path=b.dataset.p.split(",");picks=b.dataset.k.split(",").map(Number);render();tool.scrollIntoView({behavior:"smooth"})});
+}
+function setLang(l){
+ L=T[l]?l:"nl";sel.value=L;
+ document.documentElement.lang=L;document.documentElement.dir=L==="ar"?"rtl":"ltr";
+ ["brand","langl","h1","intro","note","mh","mp"].forEach(k=>document.getElementById(k).textContent=t(k));
+ try{localStorage.setItem("lang",L)}catch(e){}
+ render();drawTree();
+}
+sel.onchange=()=>setLang(sel.value);
+let start=(navigator.language||"nl").slice(0,2);
+try{start=localStorage.getItem("lang")||start}catch(e){}
+setLang(start);
+}
+</script>
+</body>
+</html>
