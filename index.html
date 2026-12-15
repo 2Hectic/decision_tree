@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Peer support finder universal</title>
-<meta name="claude:search" content="An interactive referral tool that asks up to three short questions and points someone affected by cancer to a fitting kind of peer support in the Netherlands, with a not sure route. It works like a chatbot-style decision tree, styled in sage green, slate and orange, with a language drop-down for Dutch, English, Arabic, Turkish, Polish and Ukrainian, and an overview of the whole tree.">
+<meta name="claude:search" content="An interactive referral tool that asks up to three short questions and points someone affected by cancer to a fitting kind of peer support in the Netherlands, with a not sure route. It works like a chatbot-style decision tree, styled in sage green, slate and orange, with a language drop-down for Dutch, English, Arabic, Turkish, Polish and Ukrainian.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&family=Noto+Sans+Arabic:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -88,24 +88,6 @@ main{padding:0 16px 40px}
 <p class="note" id="note"></p>
 </main>
 
-<style>
-.map{background:var(--card);border-top:6px solid var(--hero);padding:36px 16px 60px}
-.map .in{max-width:780px;margin:0 auto}
-.map h2{font-size:26px;margin-bottom:6px}
-.map p{color:var(--soft);margin:0 0 18px}
-.tree ul{list-style:none;margin:0;padding-inline-start:22px;border-inline-start:2px dashed var(--hero)}
-.tree>ul{padding:0;border:0}
-.tree li{margin:10px 0}
-.q{font-weight:800}
-.a{color:var(--soft);font-size:15px;margin-inline-end:6px}
-.end{background:var(--tint);border:2px solid transparent;border-radius:10px;padding:4px 12px;color:var(--ink);font-weight:600;min-height:36px}
-.end:hover{border-color:var(--or)}
-</style>
-<section class="map"><div class="in">
-<h2 id="mh"></h2>
-<p id="mp"></p>
-<div class="tree" id="tree"></div>
-</div></section>
 
 <script>
 {
@@ -153,22 +135,12 @@ function render(){
  const bk=document.getElementById("bk");if(bk)bk.onclick=()=>{path.pop();picks.pop();render()};
  const rs=document.getElementById("rs");if(rs)rs.onclick=()=>{path=["q1"];picks=[];render()};
 }
-function tree(id,p,k){
- const n=N[id];
- if(n.r)return `<button class="end" data-p="${p.join(",")}" data-k="${k.join(",")}">${n[L][0]}</button>`;
- return `<span class="q">${n[L]}</span><ul>${n.o.map((o,i)=>`<li><span class="a">${o[L][0]} <span class="flip">→</span></span> ${tree(o.to,[...p,o.to],[...k,i])}</li>`).join("")}</ul>`;
-}
-function drawTree(){
- const el=document.getElementById("tree");
- el.innerHTML=`<ul><li>${tree("q1",["q1"],[])}</li></ul>`;
- el.querySelectorAll(".end").forEach(b=>b.onclick=()=>{path=b.dataset.p.split(",");picks=b.dataset.k.split(",").map(Number);render();tool.scrollIntoView({behavior:"smooth"})});
-}
 function setLang(l){
  L=T[l]?l:"nl";sel.value=L;
  document.documentElement.lang=L;document.documentElement.dir=L==="ar"?"rtl":"ltr";
- ["brand","langl","h1","intro","note","mh","mp"].forEach(k=>document.getElementById(k).textContent=t(k));
+ ["brand","langl","h1","intro","note"].forEach(k=>document.getElementById(k).textContent=t(k));
  try{localStorage.setItem("lang",L)}catch(e){}
- render();drawTree();
+ render();
 }
 sel.onchange=()=>setLang(sel.value);
 let start=(navigator.language||"nl").slice(0,2);
